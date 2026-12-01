@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kaiden Harmon // Project Portfolio</title>
+
+  <!-- Google Fonts: Modern Typewriter / Monospace & Clean Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            mono: ['"JetBrains Mono"', '"IBM Plex Mono"', 'monospace'],
+            typewriter: ['"IBM Plex Mono"', '"JetBrains Mono"', 'monospace'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            obsidian: {
+              950: '#090b0e',
+              900: '#0d1015',
+              850: '#12161d',
+              800: '#171c26',
+              700: '#222936',
+            },
+            quant: {
+              accent: '#38bdf8',   // Crisp sky cyan
+              emerald: '#34d399',  // Statistical signal green
+              muted: '#8b949e',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Subtle statistical dot-matrix background texture */
+    .bg-dot-matrix {
+      background-image: radial-gradient(rgba(139, 148, 158, 0.14) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* Blinking typewriter cursor */
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .cursor-blink {
+      animation: blink 1.05s infinite;
+    }
+
+    /* Dropdown transition smoothing */
+    .dropdown-panel {
+      transform-origin: top left;
+      transition: opacity 180ms cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+                  visibility 180ms;
+    }
+    .dropdown-closed {
+      opacity: 0;
+      transform: translateY(6px) scale(0.98);
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .dropdown-open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090b0e;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #222936;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+  </style>
+</head>
+
+<body class="bg-obsidian-950 text-slate-200 font-sans antialiased selection:bg-sky-400/20 selection:text-sky-300 bg-dot-matrix min-h-screen flex flex-col">
+
+  <!-- ==================== STICKY NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-50 w-full bg-obsidian-950/85 backdrop-blur-md border-b border-obsidian-700/80">
+    <nav class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between" aria-label="Primary Navigation">
+      
+      <!-- Minimalist Monospace Brand Monogram -->
+      <a href="#home" onclick="navigateToSection('home')" class="group flex items-center gap-2.5 font-mono text-sm tracking-wider text-slate-100 focus:outline-none">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded bg-obsidian-800 border border-obsidian-700 text-sky-400 font-semibold group-hover:border-sky-400/60 transition-colors">
+          &Sigma;
+        </span>
+        <span class="font-semibold">KAIDEN HARMON<span class="text-sky-400">_</span></span>
+      </a>
+
+      <!-- Desktop Navigation Tabs: Home | Projects (Dropdown) | About -->
+      <div class="hidden md:flex items-center gap-1 font-mono text-sm">
+        <!-- Tab 1: Home -->
+        <a href="#home"
+           data-nav="home"
+           onclick="navigateToSection('home')"
+           class="nav-tab px-4 py-2 rounded-md text-slate-100 bg-obsidian-800/70 transition-colors hover:text-sky-400">
+          Home
+        </a>
+
+        <!-- Tab 2: Projects (Hover + Click Dropdown) -->
+        <div class="relative" id="desktop-projects-wrapper">
+          <button
+            type="button"
+            id="desktop-projects-btn"
+            data-nav="projects"
+            aria-haspopup="true"
+            aria-expanded="false"
+            class="nav-tab inline-flex items-center gap-1.5 px-4 py-2 rounded-md text-slate-400 hover:text-slate-100 hover:bg-obsidian-800/50 transition-colors focus:outline-none">
+            <span>Projects</span>
+            <svg id="desktop-chevron" class="w-3.5 h-3.5 text-slate-500 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          <!-- Styled Project Dropdown Menu -->
+          <div
+            id="desktop-projects-menu"
+            role="menu"
+            aria-labelledby="desktop-projects-btn"
+            class="dropdown-panel dropdown-closed absolute left-0 mt-2 w-80 rounded-lg bg-obsidian-850 border border-obsidian-700 shadow-2xl shadow-black/70 py-2 z-50">
+            <div class="px-3.5 py-1.5 border-b border-obsidian-700/70 flex items-center justify-between">
+              <span class="text-[11px] uppercase tracking-widest text-slate-500 font-mono">Project Pages</span>
+              <span class="text-[11px] font-mono text-sky-400/80">Templates</span>
+            </div>
+
+            <!-- TODO: Update dropdown project titles & descriptions as you add new projects -->
+            <div class="py-1">
+              <a href="#project-01"
+                 role="menuitem"
+                 onclick="openProjectPage('project1', event)"
+                 class="group flex items-start gap-3 px-3.5 py-2.5 hover:bg-obsidian-800 transition-colors">
+                <span class="font-mono text-xs text-sky-400 mt-0.5">01</span>
+                <div>
+                  <div class="text-xs font-mono font-medium text-slate-200 group-hover:text-sky-300 transition-colors">
+                    Project 01 // Coming Soon
+                  </div>
+                  <div class="text-[11px] font-sans text-slate-400 mt-0.5">
+                    Data Analysis &amp; Visualization Template
+                  </div>
+                </div>
+              </a>
+
+              <a href="#project-02"
+                 role="menuitem"
+                 onclick="openProjectPage('project2', event)"
+                 class="group flex items-start gap-3 px-3.5 py-2.5 hover:bg-obsidian-800 transition-colors">
+                <span class="font-mono text-xs text-emerald-400 mt-0.5">02</span>
+                <div>
+                  <div class="text-xs font-mono font-medium text-slate-200 group-hover:text-emerald-300 transition-colors">
+                    Project 02 // Coming Soon
+                  </div>
+                  <div class="text-[11px] font-sans text-slate-400 mt-0.5">
+                    Statistical Modeling Template
+                  </div>
+                </div>
+              </a>
+
+              <a href="#project-03"
+                 role="menuitem"
+                 onclick="openProjectPage('project3', event)"
+                 class="group flex items-start gap-3 px-3.5 py-2.5 hover:bg-obsidian-800 transition-colors">
+                <span class="font-mono text-xs text-sky-400 mt-0.5">03</span>
+                <div>
+                  <div class="text-xs font-mono font-medium text-slate-200 group-hover:text-sky-300 transition-colors">
+                    Project 03 // Coming Soon
+                  </div>
+                  <div class="text-[11px] font-sans text-slate-400 mt-0.5">
+                    Process Optimization Template
+                  </div>
+                </div>
+              </a>
+            </div>
+
+            <div class="px-3.5 pt-2 pb-1 border-t border-obsidian-700/70">
+              <a href="#projects"
+                 onclick="navigateToSection('projects'); closeDesktopDropdown();"
+                 class="flex items-center justify-between text-xs font-mono text-slate-400 hover:text-sky-400 transition-colors py-1">
+                <span>View all project slots</span>
+                <span>&rarr;</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: About -->
+        <a href="#about"
+           data-nav="about"
+           onclick="navigateToSection('about')"
+           class="nav-tab px-4 py-2 rounded-md text-slate-400 hover:text-slate-100 hover:bg-obsidian-800/50 transition-colors">
+          About
+        </a>
+      </div>
+
+      <!-- Mobile Hamburger Menu Button -->
+      <button
+        type="button"
+        id="mobile-menu-toggle"
+        aria-controls="mobile-menu"
+        aria-expanded="false"
+        aria-label="Toggle navigation menu"
+        class="md:hidden inline-flex items-center justify-center p-2.5 rounded-md text-slate-400 hover:text-slate-100 hover:bg-obsidian-800 border border-transparent hover:border-obsidian-700 transition-colors focus:outline-none">
+        <svg id="hamburger-icon" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+        <svg id="close-icon" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </nav>
+
+    <!-- Responsive Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="hidden md:hidden bg-obsidian-900 border-b border-obsidian-700 px-4 pt-3 pb-5 space-y-1.5 font-mono text-sm">
+      <a href="#home"
+         onclick="navigateToSection('home'); closeMobileMenu();"
+         class="block px-3.5 py-2.5 rounded-md text-slate-100 bg-obsidian-800/80">
+        Home
+      </a>
+
+      <!-- Mobile Collapsible Projects Dropdown -->
+      <div class="rounded-md overflow-hidden">
+        <button
+          type="button"
+          id="mobile-projects-btn"
+          aria-expanded="false"
+          class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-md text-slate-300 hover:bg-obsidian-800/60 transition-colors">
+          <span>Projects</span>
+          <svg id="mobile-chevron" class="w-4 h-4 text-slate-500 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <div id="mobile-projects-submenu" class="hidden pl-4 pr-2 py-1.5 space-y-1 border-l border-obsidian-700 ml-4 mt-1">
+          <a href="#project-01"
+             onclick="openProjectPage('project1', event); closeMobileMenu();"
+             class="block px-3 py-2 rounded text-xs text-slate-300 hover:text-sky-400 hover:bg-obsidian-800/50">
+            <span class="text-sky-400 mr-1.5">01/</span> Project 01 // Coming Soon
+          </a>
+          <a href="#project-02"
+             onclick="openProjectPage('project2', event); closeMobileMenu();"
+             class="block px-3 py-2 rounded text-xs text-slate-300 hover:text-emerald-400 hover:bg-obsidian-800/50">
+            <span class="text-emerald-400 mr-1.5">02/</span> Project 02 // Coming Soon
+          </a>
+          <a href="#project-03"
+             onclick="openProjectPage('project3', event); closeMobileMenu();"
+             class="block px-3 py-2 rounded text-xs text-slate-300 hover:text-sky-400 hover:bg-obsidian-800/50">
+            <span class="text-sky-400 mr-1.5">03/</span> Project 03 // Coming Soon
+          </a>
+        </div>
+      </div>
+
+      <a href="#about"
+         onclick="navigateToSection('about'); closeMobileMenu();"
+         class="block px-3.5 py-2.5 rounded-md text-slate-300 hover:text-slate-100 hover:bg-obsidian-800/60 transition-colors">
+        About
+      </a>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-grow">
+
+    <!-- CENTERED HERO SECTION -->
+    <section id="home" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-20 sm:pt-24 sm:pb-28">
+      <div class="max-w-3xl mx-auto text-center">
+        <!-- Typewriter Status Pill -->
+        <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-obsidian-850 border border-obsidian-700 mb-7">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="font-typewriter text-xs text-slate-300 tracking-wide">
+            KAIDEN HARMON // BYU &bull; <span id="typewriter-role" class="text-sky-400">Data Visualization</span><span class="cursor-blink text-sky-400">|</span>
+          </span>
+        </div>
+
+        <!-- Centered, Short Main Title -->
+        <h1 class="font-mono text-4xl sm:text-6xl font-semibold tracking-tight text-slate-100 leading-[1.15]">
+          Project Portfolio
+        </h1>
+
+        <!-- Polished Biography Directly Under Title -->
+        <p class="mt-6 text-base sm:text-lg text-slate-400 font-sans leading-relaxed max-w-2xl mx-auto">
+          I am a driven student studying Applied Statistics and Analytics with minors in Computer Science and Mathematics at Brigham Young University. Experienced in data visualization, process optimization, and data analysis, I work across R, Python, Microsoft Excel, and AI-assisted workflows—backed by a 4.0 GPA and recognition as a Math Sterling Scholar.
+        </p>
+
+        <!-- Centered CTA Row -->
+        <div class="mt-9 flex flex-wrap items-center justify-center gap-3.5 font-mono text-xs sm:text-sm">
+          <a href="#projects"
+             onclick="navigateToSection('projects')"
+             class="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-sky-400 text-obsidian-950 font-semibold hover:bg-sky-300 transition-colors shadow-lg shadow-sky-400/10">
+            <span>Explore Projects</span>
+            <span>&darr;</span>
+          </a>
+
+          <a href="#about"
+             onclick="navigateToSection('about')"
+             class="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-obsidian-850 text-slate-200 border border-obsidian-700 hover:border-slate-500 hover:bg-obsidian-800 transition-colors">
+            <span>About Me</span>
+          </a>
+        </div>
+
+        <!-- Accurate Academic & Toolkit Metadata Strip -->
+        <div class="mt-14 pt-8 border-t border-obsidian-800 grid grid-cols-1 sm:grid-cols-3 gap-6 font-mono text-center">
+          <div class="p-4 rounded-lg bg-obsidian-850/60 border border-obsidian-800">
+            <div class="text-[11px] uppercase tracking-wider text-slate-500">Academic Standing</div>
+            <div class="text-xs sm:text-sm text-emerald-400 mt-1.5 font-medium">4.0 GPA &bull; Math Sterling Scholar</div>
+          </div>
+          <div class="p-4 rounded-lg bg-obsidian-850/60 border border-obsidian-800">
+            <div class="text-[11px] uppercase tracking-wider text-slate-500">Degree Path</div>
+            <div class="text-xs sm:text-sm text-slate-200 mt-1.5">B.S. Applied Statistics &amp; Analytics</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">CS &amp; Math Minors &bull; BYU</div>
+          </div>
+          <div class="p-4 rounded-lg bg-obsidian-850/60 border border-obsidian-800">
+            <div class="text-[11px] uppercase tracking-wider text-slate-500">Core Toolkit</div>
+            <div class="text-xs sm:text-sm text-sky-400 mt-1.5">R &bull; Python &bull; Excel &bull; AI Workflows</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS SECTION (MODULAR PLACEHOLDERS READY TO EDIT) -->
+    <section id="projects" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-obsidian-800/80">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-widest text-sky-400">01 // Selected Work</span>
+          <h2 class="font-mono text-2xl sm:text-3xl font-semibold text-slate-100 mt-1.5">
+            Projects
+          </h2>
+        </div>
+        <p class="font-mono text-xs text-slate-400">
+          Modular project templates ready to populate. Click any card or navbar item to preview.
+        </p>
+      </div>
+
+      <!-- 3 Clean Placeholder Project Cards -->
+      <!-- TODO: Replace each card's title, summary, and tags below (and in PROJECT_DATA in the script tag) as you complete projects -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        
+        <!-- Placeholder Card 01 -->
+        <article onclick="openProjectPage('project1', event)"
+                 class="cursor-pointer group rounded-lg bg-obsidian-850/90 border border-obsidian-700/80 hover:border-sky-400/50 p-6 transition-all flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between font-mono text-xs mb-3">
+              <span class="text-sky-400">01 // TEMPLATE</span>
+              <span class="text-slate-500 group-hover:text-sky-400 transition-colors">Preview &nearr;</span>
+            </div>
+            <h3 class="font-mono text-base sm:text-lg font-medium text-slate-100 group-hover:text-sky-300 transition-colors">
+              Data Analysis &amp; Visualization
+            </h3>
+            <p class="mt-2.5 text-sm text-slate-400 leading-relaxed">
+              Placeholder slot for an upcoming exploratory data analysis and visualization study. Click to inspect the modular project page layout.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-obsidian-700/60 flex flex-wrap gap-2 font-mono text-[11px] text-slate-400">
+            <span class="px-2 py-0.5 rounded bg-obsidian-900 border border-obsidian-700">R / ggplot2</span>
+            <span class="px-2 py-0.5 rounded bg-obsidian-900 border border-obsidian-700">Coming Soon</span>
+          </div>
+        </article>
+
+        <!-- Placeholder Card 02 -->
+        <article onclick="openProjectPage('project2', event)"
+                 class="cursor-pointer group rounded-lg bg-obsidian-850/90 border border-obsidian-700/80 hover:border-emerald-400/50 p-6 transition-all flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between font-mono text-xs mb-3">
+              <span class="text-emerald-400">02 // TEMPLATE</span>
+              <span class="text-slate-500 group-hover:text-emerald-400 transition-colors">Preview &nearr;</span>
+            </div>
+            <h3 class="font-mono text-base sm:text-lg font-medium text-slate-100 group-hover:text-emerald-300 transition-colors">
+              Statistical Modeling
+            </h3>
+            <p class="mt-2.5 text-sm text-slate-400 leading-relaxed">
+              Placeholder slot for an upcoming statistical modeling, regression, or predictive analytics project. Ready to customize with findings and code.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-obsidian-700/60 flex flex-wrap gap-2 font-mono text-[11px] text-slate-400">
+            <span class="px-2 py-0.5 rounded bg-obsidian-900 border border-obsidian-700">Python</span>
+            <span class="px-2 py-0.5 rounded bg-obsidian-900 border border-obsidian-700">Coming Soon</span>
+          </div>
+        </article>
+
+        <!-- Placeholder Card 03 -->
+        <article onclick="openProjectPage('project3', event)"
+                 class="cursor-pointer group rounded-lg bg-obsidian-850/90 border border-obsidian-700/80 hover:border-sky-400/50 p-6 transition-all flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between font-mono text-xs mb-3">
+              <span class="text-sky-400">03 // TEMPLATE</span>
+              <span class="text-slate-500 group-hover:text-sky-400 transition-colors">Preview &nearr;</span>
+            </div>
+            <h3 class="font-mono text-base sm:text-lg font-medium text-slate-100 group-hover:text-sky-300 transition-colors">
+              Process Optimization
+            </h3>
+            <p class="mt-2.5 text-sm text-slate-400 leading-relaxed">
+              Placeholder slot for an upcoming workflow automation, Excel analytics, or AI-assisted optimization project.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-obsidian-700/60 flex flex-wrap gap-2 font-mono text-[11px] text-slate-400">
+            <span class="px-2 py-0.5 rounded bg-obsidian-900 border border-obsidian-700">Excel &bull; AI</span>
+            <span class="px-2 py-0.5 rounded bg-obsidian-900 border border-obsidian-700">Coming Soon</span>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ABOUT SECTION -->
+    <section id="about" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-obsidian-800/80">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div class="lg:col-span-7">
+          <span class="font-mono text-xs uppercase tracking-widest text-sky-400">02 // Background</span>
+          <h2 class="font-mono text-2xl sm:text-3xl font-semibold text-slate-100 mt-1.5">
+            About Me
+          </h2>
+          <div class="mt-5 space-y-4 text-sm sm:text-base text-slate-400 leading-relaxed">
+            <p>
+              I am a first-year student at <span class="text-slate-200 font-medium">Brigham Young University</span> studying <span class="text-slate-200 font-medium">Applied Statistics and Analytics</span>, with minors in Computer Science and Mathematics. Having completed my associate degree concurrently with high school graduation, I am focused solely on my major coursework and am projected to graduate in <span class="text-emerald-400 font-medium">April 2028</span>.
+            </p>
+            <!-- TODO: Add additional paragraphs about experience, campus involvement, or research interests here -->
+          </div>
+        </div>
+
+        <!-- Clean Academic Profile Card -->
+        <div class="lg:col-span-5 rounded-lg bg-obsidian-850 border border-obsidian-700 p-6 font-mono text-xs">
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-obsidian-700">
+            <span class="text-slate-300 font-semibold">profile.summary</span>
+            <span class="text-emerald-400">BYU '28</span>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <div class="text-slate-500 mb-1">// Major &amp; Minors</div>
+              <div class="text-slate-300 leading-relaxed">
+                B.S. Applied Statistics &amp; Analytics<br />
+                Minors: Computer Science &amp; Mathematics
+              </div>
+            </div>
+
+            <div>
+              <div class="text-slate-500 mb-1">// Timeline</div>
+              <div class="text-slate-300 leading-relaxed">
+                Associate Degree Completed (High School)<br />
+                Projected Graduation: April 2028
+              </div>
+            </div>
+
+            <div>
+              <div class="text-slate-500 mb-1">// Skills &amp; Recognition</div>
+              <div class="text-slate-300 leading-relaxed">
+                R, Python, Microsoft Excel, AI-Assisted Workflows &bull; 4.0 GPA &bull; Math Sterling Scholar
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== CONTACT FOOTER ==================== -->
+  <footer class="border-t border-obsidian-800 bg-obsidian-900/90 mt-12">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+        
+        <!-- Left: Contact Prompt -->
+        <div>
+          <div class="font-mono text-xs text-sky-400 uppercase tracking-widest mb-1.5">03 // Connect</div>
+          <h3 class="font-mono text-lg font-medium text-slate-100">
+            Kaiden Harmon &mdash; Brigham Young University
+          </h3>
+          <p class="text-sm text-slate-400 mt-1">
+            Connect via GitHub, LinkedIn, or copy my email below.
+          </p>
+        </div>
+
+        <!-- Right: GitHub, LinkedIn Placeholder & Email Copy -->
+        <div class="flex flex-wrap items-center gap-3 font-mono text-xs">
+          <!-- GitHub Link (Verified) -->
+          <a href="https://github.com/24kharmon"
+             target="_blank"
+             rel="noopener noreferrer"
+             aria-label="Kaiden Harmon GitHub Profile"
+             class="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-obsidian-850 border border-obsidian-700 text-slate-200 hover:border-sky-400 hover:text-sky-400 transition-colors">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+            </svg>
+            <span>GitHub</span>
+          </a>
+
+          <!-- TODO: Replace href below with your exact LinkedIn profile URL -->
+          <a href="https://www.linkedin.com/in/your-profile"
+             target="_blank"
+             rel="noopener noreferrer"
+             aria-label="LinkedIn Profile"
+             class="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-obsidian-850 border border-obsidian-700 text-slate-200 hover:border-sky-400 hover:text-sky-400 transition-colors">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M19 3A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H19M18.5 18.5V13.2A3.26 3.26 0 0 0 15.24 9.94C14.39 9.94 13.4 10.46 12.92 11.24V10.13H10.13V18.5H12.92V13.57C12.92 12.8 13.54 12.17 14.31 12.17A1.4 1.4 0 0 1 15.71 13.57V18.5H18.5M6.88 8.56A1.68 1.68 0 0 0 8.56 6.88C8.56 5.95 7.81 5.19 6.88 5.19A1.69 1.69 0 0 0 5.19 6.88C5.19 7.81 5.95 8.56 6.88 8.56M8.27 18.5V10.13H5.5V18.5H8.27Z"/>
+            </svg>
+            <span>LinkedIn</span>
+          </a>
+
+          <!-- TODO: Update email address inside copyEmail() and the span below -->
+          <button
+            type="button"
+            onclick="copyEmail()"
+            id="copy-email-btn"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-obsidian-850 border border-obsidian-700 text-slate-300 hover:border-emerald-400 hover:text-emerald-300 transition-colors">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            <span id="copy-email-label">kaiden.harmon@email.com</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Copyright & Source Download Bar -->
+      <div class="mt-10 pt-6 border-t border-obsidian-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs text-slate-500">
+        <div>&copy; 2026 Kaiden Harmon. Built with clean HTML &amp; Tailwind CSS.</div>
+        <button
+          type="button"
+          onclick="downloadPortfolioHTML()"
+          class="inline-flex items-center gap-1.5 text-slate-400 hover:text-sky-400 underline underline-offset-4 transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>Download index.html</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== DEDICATED PROJECT PAGE MODAL VIEW ==================== -->
+  <!-- Opens when selecting any project link from the 'Projects' dropdown or project cards -->
+  <div id="project-modal"
+       role="dialog"
+       aria-modal="true"
+       aria-labelledby="modal-project-title"
+       class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-sm">
+    <div class="relative w-full max-w-2xl rounded-xl bg-obsidian-850 border border-obsidian-700 shadow-2xl overflow-hidden animate-[fadeIn_160ms_ease-out]">
+      
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-6 py-4 bg-obsidian-900 border-b border-obsidian-700 font-mono text-xs">
+        <div class="flex items-center gap-2.5">
+          <span id="modal-project-index" class="px-2 py-0.5 rounded bg-sky-400/15 text-sky-400 font-semibold">01</span>
+          <span id="modal-project-slug" class="text-slate-400">projects/bayesian-engine</span>
+        </div>
+        <button
+          type="button"
+          onclick="closeProjectModal()"
+          aria-label="Close project view"
+          class="p-1.5 rounded text-slate-400 hover:text-slate-100 hover:bg-obsidian-800 transition-colors">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 sm:p-8 space-y-5 max-h-[80vh] overflow-y-auto">
+        <div>
+          <h3 id="modal-project-title" class="font-mono text-xl sm:text-2xl font-semibold text-slate-100">
+            Bayesian Hierarchical Engine
+          </h3>
+          <p id="modal-project-subtitle" class="font-mono text-xs text-sky-400 mt-1">
+            MCMC Posterior Inference &amp; Partial Pooling
+          </p>
+        </div>
+
+        <p id="modal-project-desc" class="text-sm sm:text-base text-slate-300 leading-relaxed">
+          Detailed methodology and abstract.
+        </p>
+
+        <!-- Key Statistical Metrics Box -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+          <div class="p-3.5 rounded-lg bg-obsidian-900 border border-obsidian-700/80 font-mono">
+            <div class="text-[10px] uppercase tracking-wider text-slate-500">Estimator / Model</div>
+            <div id="modal-stat-1" class="text-xs text-slate-200 mt-1 font-medium">NUTS / HMC</div>
+          </div>
+          <div class="p-3.5 rounded-lg bg-obsidian-900 border border-obsidian-700/80 font-mono">
+            <div class="text-[10px] uppercase tracking-wider text-slate-500">Validation Metric</div>
+            <div id="modal-stat-2" class="text-xs text-emerald-400 mt-1 font-medium">LOO-CV &amp; R-hat &lt; 1.01</div>
+          </div>
+          <div class="p-3.5 rounded-lg bg-obsidian-900 border border-obsidian-700/80 font-mono">
+            <div class="text-[10px] uppercase tracking-wider text-slate-500">Primary Environment</div>
+            <div id="modal-stat-3" class="text-xs text-slate-200 mt-1 font-medium">Python &bull; Stan</div>
+          </div>
+        </div>
+
+        <!-- Code / Formula Snippet Preview -->
+        <div class="rounded-lg bg-obsidian-950 border border-obsidian-800 p-4 font-mono text-xs text-slate-300 overflow-x-auto">
+          <div class="text-[10px] uppercase tracking-wider text-slate-500 mb-2">// Model Specification</div>
+          <pre id="modal-code-snippet" class="leading-relaxed text-sky-300/90"></pre>
+        </div>
+
+        <!-- Modal Footer Actions -->
+        <div class="pt-3 flex flex-wrap items-center justify-between gap-3 border-t border-obsidian-700/70 font-mono text-xs">
+          <a id="modal-github-link"
+             href="https://github.com/24kharmon"
+             target="_blank"
+             rel="noopener noreferrer"
+             class="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-sky-400 text-obsidian-950 font-semibold hover:bg-sky-300 transition-colors">
+            <span>View on GitHub</span>
+            <span>&nearr;</span>
+          </a>
+          <button
+            type="button"
+            onclick="closeProjectModal()"
+            class="px-4 py-2.5 rounded-md bg-obsidian-800 text-slate-300 hover:text-slate-100 transition-colors">
+            &larr; Back to Portfolio
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast"
+       role="status"
+       aria-live="polite"
+       class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-lg bg-obsidian-850 border border-sky-400/50 text-slate-100 font-mono text-xs shadow-xl">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toast-message">Action completed.</span>
+  </div>
+
+  <!-- ==================== INTERACTIVE JAVASCRIPT ==================== -->
+  <script>
+    // 1. Modular Project Page Dataset (Edit these entries as you add real projects)
+    const PROJECT_DATA = {
+      project1: {
+        index: '01',
+        slug: 'projects/project-01-template',
+        title: 'Project 01 // Data Analysis & Visualization',
+        subtitle: 'Template Slot • Ready for Upcoming Study',
+        description:
+          'This modular project view is ready for your first data analysis and visualization writeup. Replace this text in PROJECT_DATA.project1 with your dataset context, exploratory methodology, visual findings, and key takeaways.',
+        stat1: 'EDA & Visual Storytelling',
+        stat2: 'Status: In Progress',
+        stat3: 'R / Python / Excel',
+        code: `# TODO: Add a code snippet, formula, or summary output here\n# Example: summarizing key metrics and generating clean visualizations\nsummary(dataset)`,
+        repo: 'https://github.com/24kharmon'
+      },
+      project2: {
+        index: '02',
+        slug: 'projects/project-02-template',
+        title: 'Project 02 // Statistical Modeling',
+        subtitle: 'Template Slot • Ready for Upcoming Study',
+        description:
+          'This modular project view is ready for a statistical modeling, hypothesis testing, or predictive analytics project. Update PROJECT_DATA.project2 in index.html to showcase your model assumptions, diagnostics, and results.',
+        stat1: 'Regression & Inference',
+        stat2: 'Status: In Progress',
+        stat3: 'R / Python',
+        code: `# TODO: Add model specification or evaluation code here\nmodel <- lm(response ~ predictor_1 + predictor_2, data = df)\nsummary(model)`,
+        repo: 'https://github.com/24kharmon'
+      },
+      project3: {
+        index: '03',
+        slug: 'projects/project-03-template',
+        title: 'Project 03 // Process Optimization',
+        subtitle: 'Template Slot • Ready for Upcoming Study',
+        description:
+          'This modular project view is ready for a process optimization, spreadsheet modeling, or AI-assisted workflow case study. Customize PROJECT_DATA.project3 with efficiency gains, workflow architecture, and metrics.',
+        stat1: 'Workflow & Process Analytics',
+        stat2: 'Status: In Progress',
+        stat3: 'Excel • Python • AI',
+        code: `# TODO: Document workflow steps, optimization logic, or metrics\n# Baseline vs. Optimized Process Comparison`,
+        repo: 'https://github.com/24kharmon'
+      }
+    };
+
+    // 2. Desktop 'Projects' Dropdown (Supports both Hover & Click)
+    const desktopWrapper = document.getElementById('desktop-projects-wrapper');
+    const desktopBtn = document.getElementById('desktop-projects-btn');
+    const desktopMenu = document.getElementById('desktop-projects-menu');
+    const desktopChevron = document.getElementById('desktop-chevron');
+    let hoverTimeout = null;
+    let isDropdownPinned = false;
+
+    function openDesktopDropdown() {
+      clearTimeout(hoverTimeout);
+      desktopMenu.classList.remove('dropdown-closed');
+      desktopMenu.classList.add('dropdown-open');
+      desktopBtn.setAttribute('aria-expanded', 'true');
+      desktopChevron.classList.add('rotate-180', 'text-sky-400');
+    }
+
+    function closeDesktopDropdown() {
+      isDropdownPinned = false;
+      desktopMenu.classList.remove('dropdown-open');
+      desktopMenu.classList.add('dropdown-closed');
+      desktopBtn.setAttribute('aria-expanded', 'false');
+      desktopChevron.classList.remove('rotate-180', 'text-sky-400');
+    }
+
+    // Hover interactions with forgiving delay so cursor can move smoothly into the menu
+    desktopWrapper.addEventListener('mouseenter', () => {
+      openDesktopDropdown();
+    });
+
+    desktopWrapper.addEventListener('mouseleave', () => {
+      if (!isDropdownPinned) {
+        hoverTimeout = setTimeout(closeDesktopDropdown, 160);
+      }
+    });
+
+    // Click interaction to toggle/pin dropdown
+    desktopBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = desktopMenu.classList.contains('dropdown-open');
+      if (isOpen && isDropdownPinned) {
+        closeDesktopDropdown();
+      } else {
+        isDropdownPinned = true;
+        openDesktopDropdown();
+      }
+    });
+
+    // Close dropdown on outside click or Escape key
+    document.addEventListener('click', (e) => {
+      if (!desktopWrapper.contains(e.target)) {
+        closeDesktopDropdown();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeDesktopDropdown();
+        closeProjectModal();
+        closeMobileMenu();
+      }
+    });
+
+    // 3. Mobile Navigation Drawer & Collapsible 'Projects' Submenu
+    const mobileToggle = document.getElementById('mobile-menu-toggle');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const hamburgerIcon = document.getElementById('hamburger-icon');
+    const closeIcon = document.getElementById('close-icon');
+    const mobileProjectsBtn = document.getElementById('mobile-projects-btn');
+    const mobileProjectsSubmenu = document.getElementById('mobile-projects-submenu');
+    const mobileChevron = document.getElementById('mobile-chevron');
+
+    function closeMobileMenu() {
+      mobileMenu.classList.add('hidden');
+      hamburgerIcon.classList.remove('hidden');
+      closeIcon.classList.add('hidden');
+      mobileToggle.setAttribute('aria-expanded', 'false');
+    }
+
+    mobileToggle.addEventListener('click', () => {
+      const isHidden = mobileMenu.classList.contains('hidden');
+      if (isHidden) {
+        mobileMenu.classList.remove('hidden');
+        hamburgerIcon.classList.add('hidden');
+        closeIcon.classList.remove('hidden');
+        mobileToggle.setAttribute('aria-expanded', 'true');
+      } else {
+        closeMobileMenu();
+      }
+    });
+
+    mobileProjectsBtn.addEventListener('click', () => {
+      const isSubHidden = mobileProjectsSubmenu.classList.contains('hidden');
+      mobileProjectsSubmenu.classList.toggle('hidden');
+      mobileProjectsBtn.setAttribute('aria-expanded', String(isSubHidden));
+      mobileChevron.classList.toggle('rotate-180', isSubHidden);
+    });
+
+    // 4. Active Tab Highlighting & Smooth Navigation
+    function navigateToSection(sectionKey) {
+      document.querySelectorAll('.nav-tab').forEach((tab) => {
+        if (tab.dataset.nav === sectionKey) {
+          tab.classList.add('text-slate-100', 'bg-obsidian-800/70');
+          tab.classList.remove('text-slate-400');
+        } else {
+          tab.classList.remove('text-slate-100', 'bg-obsidian-800/70');
+          tab.classList.add('text-slate-400');
+        }
+      });
+    }
+
+    // 5. Open Individual Project Page Modal
+    const projectModal = document.getElementById('project-modal');
+
+    function openProjectPage(projectKey, event) {
+      if (event) event.preventDefault();
+      closeDesktopDropdown();
+
+      const data = PROJECT_DATA[projectKey];
+      if (!data) return;
+
+      document.getElementById('modal-project-index').textContent = data.index;
+      document.getElementById('modal-project-slug').textContent = data.slug;
+      document.getElementById('modal-project-title').textContent = data.title;
+      document.getElementById('modal-project-subtitle').textContent = data.subtitle;
+      document.getElementById('modal-project-desc').textContent = data.description;
+      document.getElementById('modal-stat-1').textContent = data.stat1;
+      document.getElementById('modal-stat-2').textContent = data.stat2;
+      document.getElementById('modal-stat-3').textContent = data.stat3;
+      document.getElementById('modal-code-snippet').textContent = data.code;
+      document.getElementById('modal-github-link').href = data.repo;
+
+      navigateToSection('projects');
+      projectModal.classList.remove('hidden');
+      projectModal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeProjectModal() {
+      projectModal.classList.add('hidden');
+      projectModal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    projectModal.addEventListener('click', (e) => {
+      if (e.target === projectModal) {
+        closeProjectModal();
+      }
+    });
+
+    // 6. Subtle Typewriter Role Cycle in Hero Badge
+    const roles = [
+      'Data Visualization',
+      'Process Optimization',
+      'Statistical Analysis',
+      'AI-Assisted Workflows'
+    ];
+    let roleIdx = 0;
+    let charIdx = roles[0].length;
+    let isDeleting = false;
+    const roleTarget = document.getElementById('typewriter-role');
+
+    function tickTypewriter() {
+      const currentWord = roles[roleIdx];
+      if (!isDeleting) {
+        charIdx++;
+        roleTarget.textContent = currentWord.slice(0, charIdx);
+        if (charIdx === currentWord.length) {
+          isDeleting = true;
+          setTimeout(tickTypewriter, 2200);
+          return;
+        }
+      } else {
+        charIdx--;
+        roleTarget.textContent = currentWord.slice(0, charIdx);
+        if (charIdx === 0) {
+          isDeleting = false;
+          roleIdx = (roleIdx + 1) % roles.length;
+        }
+      }
+      setTimeout(tickTypewriter, isDeleting ? 40 : 75);
+    }
+    setTimeout(() => {
+      isDeleting = true;
+      tickTypewriter();
+    }, 2400);
+
+    // 7. Toast Feedback Helper
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      toastMsg.textContent = message;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3000);
+    }
+
+    // 8. Copy Email Utility (Iframe-safe fallback)
+    // TODO: Replace 'kaiden.harmon@email.com' with your preferred email address
+    function copyEmail() {
+      const email = 'kaiden.harmon@email.com';
+      const tempInput = document.createElement('input');
+      tempInput.value = email;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied ' + email + ' to clipboard');
+      } catch (err) {
+        showToast('Email: ' + email);
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    // 9. Standalone index.html Downloader
+    function downloadPortfolioHTML() {
+      try {
+        // Clone document to ensure clean initial state in downloaded file
+        const docClone = document.documentElement.cloneNode(true);
+        const clonedModal = docClone.querySelector('#project-modal');
+        if (clonedModal) {
+          clonedModal.classList.add('hidden');
+          clonedModal.classList.remove('flex');
+        }
+        const clonedToast = docClone.querySelector('#toast');
+        if (clonedToast) {
+          clonedToast.classList.add('hidden');
+          clonedToast.classList.remove('flex');
+        }
+
+        const htmlContent = '<!DOCTYPE html>\n' + docClone.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Downloaded standalone index.html');
+      } catch (err) {
+        showToast('Unable to trigger download in this sandbox.');
+      }
+    }
+  </script>
+</body>
+</html>
